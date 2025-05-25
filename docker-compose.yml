@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      target: development-image
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app:/app/app
+      - ./.env:/app/.env
+    environment:
+      - COMMON__ENVIRONMENT=DEV
+      - POSTGRES__HOST=db
+      - POSTGRES__PORT=5432
+      - POSTGRES__USER=postgres
+      - POSTGRES__PASSWORD=example
+      - POSTGRES__DB=ruds
+      - KEYCLOAK__HOST=keycloak
+      - KEYCLOAK__PORT=8080
+      - KEYCLOAK__REALM_NAME=master
+      - KEYCLOAK__CLIENT_ID=admin-cli
+      - KEYCLOAK__USERNAME=admin
+      - KEYCLOAK__PASSWORD=admin
+      - MONGODB__HOST=mongodb
+      - MONGODB__PORT=27017
+      - MONGODB__USERNAME=admin
+      - MONGODB__PASSWORD=admin
+      - MONGODB__DB_NAME=ruds
+    depends_on:
+      - db
+      - mongodb
+    networks:
+      - app-network
+      - keycloak-network
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=example
+      - POSTGRES_DB=ruds
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/create-multiple-postgresql-databases.sh:/docker-entrypoint-initdb.d/create-multiple-postgresql-databases.sh
+
+  keycloak:
+    image: bitnami/keycloak:22.0.5
+    environment:
+      - KEYCLOAK_ADMIN_USER=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+      - KEYCLOAK_DATABASE_HOST=db
+      - KEYCLOAK_DATABASE_PORT=5432
+      - KEYCLOAK_DATABASE_NAME=keycloak
+      - KEYCLOAK_DATABASE_USER=postgres
+      - KEYCLOAK_DATABASE_PASSWORD=example
+      - KEYCLOAK_HTTP_PORT=8080
+      - KEYCLOAK_PRODUCTION=false
+      - KEYCLOAK_EXTRA_ARGS=--debug
+      - KEYCLOAK_LOG_LEVEL=DEBUG
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+  mongodb:
+    image: mongo:latest
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=admin
+      - MONGO_INITDB_DATABASE=ruds
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./docker/mongodb/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js
+    networks:
+      - app-network
+
+volumes:
+  postgres_data:
+  mongodb_data:
+
+networks:
+  app-network:
+  keycloak-network:

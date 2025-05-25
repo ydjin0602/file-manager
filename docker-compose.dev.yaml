@@ -1,0 +1,255 @@
+services:
+
+  postgresql:
+    image: "postgres:15-alpine3.20"
+    container_name: postgresql
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_volume_local:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES__DB}
+      POSTGRES_USER: ${POSTGRES__USER}
+      POSTGRES_PASSWORD: ${POSTGRES__PASSWORD}
+      PG_DATA: ./local/pgdata
+
+    healthcheck:
+      test: [ "CMD-SHELL", "sh -c 'pg_isready -U ${POSTGRES__USER} -d ${POSTGRES__DB}'" ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - local_network
+    profiles:
+      - dev
+      - db
+
+  alembic:
+    container_name: alembic
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: alembic-image
+    env_file:
+      - .env
+    depends_on:
+      postgresql:
+        condition: service_healthy
+
+    networks:
+      - local_network
+    profiles:
+      - dev
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: keycloak
+
+    environment:
+      KC_HOSTNAME: "auth.babbler.space"
+      KEYCLOAK_ADMIN: ${KEYCLOAK__USERNAME}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK__PASSWORD}
+      KC_PROXY: edge
+      KC_HOSTNAME_STRICT: true
+      KC_HOSTNAME_STRICT_BACKCHANNEL: true
+      PROXY_ADDRESS_FORWARDING: "true"
+      KC_HEALTH_ENABLED: "true"
+
+    healthcheck:
+      test:  ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/7080;echo -e \"GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n\" >&3;grep \"HTTP/1.1 200 OK\" <&3"]
+      interval: 15s
+      timeout: 2s
+      retries: 15
+    command: [ "start-dev", "--http-port", "7080", "--https-port", "7443" ]
+    ports:
+      - "7080:7080"
+      - "7443:7443"
+    networks:
+      - local_network
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - /etc/letsencrypt/live/diplech.ru/fullchain.pem:/etc/x509/https/tls.crt
+      - /etc/letsencrypt/live/diplech.ru/privkey.pem:/etc/x509/https/tls.key
+    profiles:
+      - dev
+      - db
+
+  mongodb:
+    image: mongo:6.0
+    container_name: mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGODB__USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB__PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGODB__DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh", "--eval", "db.adminCommand('ping')", "--quiet"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - local_network
+    profiles:
+      - dev
+      - db
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ__USERNAME}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ__PASSWORD}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    healthcheck:
+      test: rabbitmq-diagnostics -q status
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
+    networks:
+      - local_network
+    profiles:
+      - dev
+      - db
+
+  redis:
+    image: redis:7
+    container_name: redis
+
+    ports:
+      - "6379:6379"
+    command: [ "redis-server", "--appendonly", "yes" ]
+    volumes:
+      - redis_data:/data
+
+    environment:
+      REDIS_PASSWORD: ${REDIS__PASSWORD}
+
+    healthcheck:
+      test: [ "CMD", "redis-cli", "-a", "$${REDIS_PASSWORD}", "ping" ]
+      interval: 1s
+      timeout: 3s
+      retries: 5
+
+    networks:
+      - local_network
+    profiles:
+      - dev
+      - db
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development-image
+    container_name: fastapi_app
+    env_file:
+      - .env
+    environment:
+      COMMON__MAIN_PROCESS: true
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      alembic:
+        condition: service_completed_successfully
+
+    networks:
+      - local_network
+
+    profiles:
+      - dev
+      - app
+
+  taskiq_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: taskiq-worker-image
+    container_name: taskiq_worker
+    restart: always
+    env_file:
+      - .env
+    environment:
+      COMMON__MAIN_PROCESS: false
+    profiles:
+      - dev
+      - app
+      - taskiq_worker
+    networks:
+      - local_network
+
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      alembic:
+        condition: service_completed_successfully
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  taskiq_scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: taskiq-scheduler-image
+    container_name: taskiq_scheduler
+    restart: always
+    env_file:
+      - .env
+    environment:
+      COMMON__MAIN_PROCESS: false
+    profiles:
+      - dev
+      - app
+      - taskiq_scheduler
+    networks:
+      - local_network
+
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      alembic:
+        condition: service_completed_successfully
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+networks:
+  local_network:
+    driver: bridge
+
+volumes:
+  postgres_volume_local:
+  keycloak-data:
+  mongo_data:
+  rabbitmq_data:
+  redis_data:

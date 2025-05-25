@@ -1,0 +1,22 @@
+# variables:
+#   IMAGE_NAME: "$CI_REGISTRY_IMAGE/app"  # Адрес образа
+#   TAG: "$CI_COMMIT_SHORT_SHA"  # Тег образа — короткий SHA коммита
+
+stages:
+  - build
+#   - deploy
+
+build:
+  stage: build
+  only:
+    - main
+  script:
+    - echo "Тестовая пайпа"
+#     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+#     - echo "Собираем Docker-образ"
+#     - docker build -t $IMAGE_NAME:$TAG .
+#     - echo "Пушим образ"
+#     - docker push $IMAGE_NAME:$TAG
+#     - echo "Обновляем тег latest"
+#     - docker tag $IMAGE_NAME:$TAG $IMAGE_NAME:latest
+#     - docker push $IMAGE_NAME:latest
