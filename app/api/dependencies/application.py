@@ -8,7 +8,10 @@ from app.api.dependencies.dependency_keys import dependency_getter
 from app.api.v1.services.pagination import PaginationService
 
 pagination_service_scope = dependency_getter(tp=PaginationService)
-s3_client_scope = dependency_getter(tp=AioBaseClient, dependency_key='s3_client')
+s3_aio_base_client_scope = dependency_getter(
+    tp=AioBaseClient,
+    dependency_key='s3_client',
+)
 pg_engine_scope = dependency_getter(tp=AsyncEngine)
 
 

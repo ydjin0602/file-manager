@@ -8,27 +8,17 @@ def get_tags_metadata() -> list[dict]:
     return [
         # Client
         {
-            'name': 'Client',
+            'name': 'Files',
             'description': 'Клиентские ручки',
         },
         {
-            'name': 'Client|Enum',
+            'name': 'Files|Enum',
             'description': 'Ручки для получения enum',
             'parent': 'Client',
         },
         {
-            'name': 'Client|User Device',
-            'description': 'Ручки для работы с устройствами пользователей',
-            'parent': 'Client',
-        },
-        {
-            'name': 'Client|User',
-            'description': 'Ручки для работы с объектом пользователя',
-            'parent': 'Client',
-        },
-        {
-            'name': 'Client|Friendship',
-            'description': 'Ручки для работы c дружескими связями',
+            'name': 'Files|File',
+            'description': 'Ручки для работы с файлами',
             'parent': 'Client',
         },
     ]

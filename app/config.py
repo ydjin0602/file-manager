@@ -6,6 +6,7 @@ from dotenv import find_dotenv
 from dotenv import load_dotenv
 from pydantic import AmqpDsn
 from pydantic import BaseModel
+from pydantic import Field
 from pydantic import model_validator
 from pydantic_settings import BaseSettings
 from pydantic_settings import SettingsConfigDict
@@ -37,6 +38,7 @@ class CommonSettings(BaseModel):
     struct_log: bool = True
 
     pagination_limit: int = 20
+    delete_temp_files_limit: int = 1000
 
 
 class SwaggerSettings(BaseModel):
@@ -76,7 +78,6 @@ class PostgresSettings(BaseModel):
 
 class S3Settings(BaseModel):
     host: str = 'localhost'
-    port: int = 9000
     access_key_id: str = 'heheboi'
     secret_access_key: str = 'heheboi'
     region_name: str = 'ru-1'
@@ -86,12 +87,14 @@ class S3Settings(BaseModel):
 
     bucket_name: str = 'heheboi'
 
-    info_directory_name: str = 'heheboi'
+    max_file_size: int = 2**31  # 2GB in bytes
+    url_ttl: int = 3600  # 1 hour
+    chunk_size: int = Field(default=1000, ge=1, le=1000)
 
     @property
     def url(self) -> str:
         """Получение ссылки сервиса."""
-        return f'http://{self.host}:{self.port}'
+        return f'https://{self.host}'
 
 
 class RabbitMQSettings(BaseModel):

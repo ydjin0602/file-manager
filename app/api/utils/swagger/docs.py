@@ -1,19 +1,16 @@
 from fastapi import APIRouter
-from starlette.responses import HTMLResponse
+from fastapi import Depends
+from fastapi import Request
 
-from app.api.utils.swagger.ui import get_swagger_ui_html
+from app.api.dependencies.security import authenticate_by_api_key
 from app.config import config
 
-router = APIRouter()
+ROUTER = APIRouter(dependencies=[Depends(authenticate_by_api_key)])
 
 
-@router.get('/docs', include_in_schema=False)
-async def custom_swagger_ui_html() -> HTMLResponse:
-    """Генерация кастомного html для сваггера."""
-    return get_swagger_ui_html(
-        openapi_url=config.swagger.openapi_uri,
-        custom_js_url='https://unpkg.com/swagger-ui-plugin-hierarchical-tags',
-        swagger_ui_parameters={
-            'defaultModelsExpandDepth': -1  # убирает раздел со схемами внизу
-        },
-    )
+@ROUTER.get(config.swagger.openapi_uri, include_in_schema=False)
+async def get_custom_openapi(
+    request: Request,
+) -> dict:
+    """Получение openapi.json."""
+    return request.app.openapi_schema

@@ -87,3 +87,19 @@ class UndefinedDependencyError(BaseError):
             message=f'Нераспознанная зависимость: {tp=} {dependency_key=}',
             internal_status_code=InternalErrorEnum.INTERNAL_ERROR,
         )
+
+
+class FileHashError(BaseError):
+    def __init__(self) -> None:
+        super().__init__(
+            message='Файл не найден или поврежден! Не найдена хеш-сумма файла!',
+            internal_status_code=InternalErrorEnum.FILE_HASH_ERROR,
+        )
+
+
+class S3Error(BaseError):
+    def __init__(self, message: str) -> None:
+        super().__init__(
+            message=message,
+            internal_status_code=InternalErrorEnum.S3_ERROR,
+        )

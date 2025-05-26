@@ -4,6 +4,7 @@ from taskiq_pipelines import Pipeline
 from app.config import config
 from app.pipelines.broker import broker
 from app.pipelines.tasks.delete_tasks_task import delete_tasks_task
+from app.pipelines.tasks.delete_temp_files_task import delete_temp_files_task
 
 
 @broker.task(
@@ -20,6 +21,8 @@ async def delete_pipeline() -> None:
     pipe = Pipeline(
         broker,
         delete_tasks_task,
+    ).call_after(
+        delete_temp_files_task,
     )
 
     await pipe.kiq()
