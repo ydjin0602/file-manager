@@ -103,7 +103,7 @@ class RabbitMQSettings(BaseModel):
     username: str | None = None
     password: str | None = None
 
-    ws_queue: str = 'ws'
+    queue: str = 'ruds-files'
 
     @property
     def url(self) -> str:

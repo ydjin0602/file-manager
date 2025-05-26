@@ -14,7 +14,7 @@ if config.common.environment == EnvEnum.PYTEST:
     broker = InMemoryBroker()
 
 else:
-    broker = AioPikaBroker(url=config.rabbitmq.url, queue_name=config.rabbitmq.ws_queue)
+    broker = AioPikaBroker(url=config.rabbitmq.url, queue_name=config.rabbitmq.queue)
 broker.add_middlewares(TaskTrackingMiddleware())
 
 scheduler = TaskiqScheduler(
