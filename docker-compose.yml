@@ -1,7 +1,7 @@
 services:
 
   alembic:
-    container_name: alembic
+    container_name: file-manager-alembic
     build:
       context: .
       dockerfile: Dockerfile
@@ -22,14 +22,14 @@ services:
       context: .
       dockerfile: Dockerfile
       target: development-image
-    container_name: fastapi_app
+    container_name: file-manager-api
     env_file:
       - .env
     environment:
       COMMON__MAIN_PROCESS: true
     restart: always
     ports:
-      - "3000:3000"
+      - "3001:3001"
     depends_on:
       alembic:
         condition: service_completed_successfully
@@ -46,7 +46,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: taskiq-worker-image
-    container_name: taskiq_worker
+    container_name: file-manager-taskiq-worker
     restart: always
     env_file:
       - .env
@@ -68,7 +68,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: taskiq-scheduler-image
-    container_name: taskiq_scheduler
+    container_name: file-manager-taskiq-scheduler
     restart: always
     env_file:
       - .env
