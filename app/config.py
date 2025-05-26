@@ -78,6 +78,7 @@ class PostgresSettings(BaseModel):
 
 class S3Settings(BaseModel):
     host: str = 'localhost'
+    host_alias: str = 'localhost'
     access_key_id: str = 'heheboi'
     secret_access_key: str = 'heheboi'
     region_name: str = 'ru-1'
@@ -95,6 +96,11 @@ class S3Settings(BaseModel):
     def url(self) -> str:
         """Получение ссылки сервиса."""
         return f'https://{self.host}'
+
+    @property
+    def file_url_template(self) -> str:
+        """Шаблон ссылки на файл."""
+        return ''.join([f'https://{self.host_alias}/', '{file_id}'])
 
 
 class RabbitMQSettings(BaseModel):

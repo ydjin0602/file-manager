@@ -56,6 +56,10 @@ class FileMetaModel(BaseDBModel):
 
     id: Mapped[model_uuid]
 
+    url: Mapped[str] = mapped_column(
+        nullable=True,
+    )
+
     chat_id: Mapped[UUID] = mapped_column(
         nullable=True,
     )

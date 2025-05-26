@@ -7,6 +7,7 @@ from app.api.v1.crud.file_meta import FileMetaCRUD
 from app.api.v1.models.files_meta import FileMetaModel
 from app.api.v1.schemas.file import AcceptFileSchema
 from app.api.v1.schemas.file import UpdateFileMetaSchema
+from app.config import config
 from app.infra.s3.client import S3Client
 
 
@@ -38,6 +39,7 @@ class AcceptFileUsecase(Usecase[AcceptFileSchema, FileMetaModel]):
                 obj_in=UpdateFileMetaSchema(
                     hash=file_hash,
                     status_id=FileStatusEnum.PERMANENT.value,
+                    url=config.s3.file_url_template.format(file_id=data.id),
                 ),
             )
 

@@ -30,6 +30,7 @@ class AcceptFileSchema(BaseSchema):
 
 class FileMetaSchema(BaseSchema):
     id: UUID = Field(description='ID файла')
+    url: str = Field(description='Ссылка на файл')
     chat_id: UUID | None = Field(default=None, description='ID чата')
     server_id: UUID | None = Field(default=None, description='ID сервера')
     user_id: UUID | None = Field(default=None, description='ID пользователя')
@@ -48,6 +49,7 @@ class UpdateFileMetaSchema(BaseSchema):
     status_id: Literal[  # type: ignore
         *FileStatusEnum.values()
     ] = Field(description='Статус файла')
+    url: str = Field(description='Ссылка на файл')
 
 
 class UploadUrlSchema(BaseSchema):
