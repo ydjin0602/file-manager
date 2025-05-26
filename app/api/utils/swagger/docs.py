@@ -1,12 +1,10 @@
 from fastapi import APIRouter
-from fastapi import Depends
 from starlette.responses import HTMLResponse
 
-from app.api.dependencies.security import authenticate_by_api_key
 from app.api.utils.swagger.ui import get_swagger_ui_html
 from app.config import config
 
-ROUTER = APIRouter(dependencies=[Depends(authenticate_by_api_key)])
+ROUTER = APIRouter()
 
 
 @ROUTER.get('/docs', include_in_schema=False)
