@@ -8,7 +8,8 @@ services:
       target: alembic-image
     env_file:
       - .env
-
+    depends_on:
+      - postgresql
     networks:
       - local_network
     profiles:
@@ -30,10 +31,8 @@ services:
     depends_on:
       alembic:
         condition: service_completed_successfully
-
     networks:
       - local_network
-
     profiles:
       - dev
       - app
@@ -55,7 +54,6 @@ services:
       - taskiq_worker
     networks:
       - local_network
-
     depends_on:
       alembic:
         condition: service_completed_successfully
@@ -77,11 +75,11 @@ services:
       - taskiq_scheduler
     networks:
       - local_network
-
     depends_on:
       alembic:
         condition: service_completed_successfully
 
 networks:
   local_network:
-    driver: bridge
+    external: true
+    name: shared_local_network 
