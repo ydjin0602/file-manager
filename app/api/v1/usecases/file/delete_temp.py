@@ -32,6 +32,10 @@ class DeleteTempFilesUsecase(Usecase[None, int]):
                 file_ids=[file.id for file in files],
             )
 
+            await self.file_meta_crud.bulk_delete(
+                file_ids=[file.id for file in files],
+            )
+
             delete_files_count += len(files)
             logger.info(f'Удалено {delete_files_count} временных файлов.')
 
@@ -41,7 +45,7 @@ class DeleteTempFilesUsecase(Usecase[None, int]):
         """Итерировать файлы."""
 
         offset_id = 0
-        while files := await self.file_meta_crud.get_by_offset(
+        while files := await self.file_meta_crud.get_temp_by_offset(
             offset_id=offset_id,
             limit=config.delete_temp_files_limit,
         ):
