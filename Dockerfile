@@ -48,7 +48,7 @@ RUN curl -o /usr/bin/wait-for-it.sh https://raw.githubusercontent.com/vishnubob/
 
 USER user
 
-CMD ["poetry", "run", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "3000"]
+CMD ["poetry", "run", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "3001"]
 
 ##############################################################
 # Образ для миграций Alembic
@@ -86,4 +86,4 @@ ENV COMMON__ENVIRONMENT=PROD
 COPY --chown=user:user ./app /app/app
 
 USER user
-CMD ["poetry", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3000"]
+CMD ["poetry", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3001"]
